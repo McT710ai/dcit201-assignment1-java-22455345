@@ -9,6 +9,11 @@ https://github.com/McT710ai/dcit201-assignment1-java-22455345
 cd q1-encapsulation
 javac *.java
 java WalletTest
+
+# Q2 - Inheritance
+cd q2-inheritance
+javac *.java
+java VehicleTest
 ```
 ### Output
 
@@ -68,6 +73,37 @@ Kwame transactions: 2
 
 Note: Fields are private; there is no setBalance() and no getPin().
 All changes go through validated methods.
+
+=== Q2: Inheritance - Vehicle Fare Test ===
+
+Reg: GR-1234-24 | Capacity: 15 | Route: Accra–Madina
+  Fare for 20 km: GHS 18.50
+
+Reg: GT-5678-23 | Capacity: 4 | A/C: Yes
+  Fare for 20 km: GHS 42.00
+
+Reg: GT-9999-23 | Capacity: 4 | A/C: No
+  Fare for 20 km: GHS 35.00
+
+Reg: GR-2222-22 | Capacity: 45 | Company: VIP Jeoun
+  Fare for 20 km: GHS 40.00
+
+Reg: GR-3333-22 | Capacity: 30 | Company: VVIP Transport | Wi-Fi: Yes
+  Fare for 20 km: GHS 67.50
+
+Reg: GR-4444-22 | Capacity: 30 | Company: VVIP Transport | Wi-Fi: No
+  Fare for 20 km: GHS 67.50
+
+=== Additional checks ===
+Trotro reg (final getter): GR-1234-24
+Taxi capacity is always 4: 4
+IntercityBus company: VIP Jeoun
+
+Note: Vehicle.getRegistrationNumber() is final, so Taxi
+cannot override it (see README for the compiler error).
+
+=== Q2 Complete ===
+
 ```
 
  ### In your README (Q1)
@@ -109,3 +145,61 @@ without revealing the full number.
 
 Keeping `balance` private and exposing only validated methods means the wallet
 can never enter an invalid state through its public interface.
+
+## Q2 – Inheritance (Transport Fares)
+
+### Class hierarchy
+
+```
+                    Vehicle
+        (registrationNumber, capacity, baseFare)
+        calculateFare(km)  |  getDetails()
+                    |
+        +-----------+-----------+
+        |           |           |
+     Trotro       Taxi     IntercityBus
+   (+ route)   (+ A/C,     (+ company)
+               capacity=4)      |
+                            VipBus
+                          (+ hasWifi)
+```
+
+- `Vehicle` is the base class. It holds `registrationNumber` (private final),
+  `capacity` (private final) and `baseFare` (protected).
+- `Trotro`, `Taxi` and `IntercityBus` extend `Vehicle`.
+- `VipBus` extends `IntercityBus` (two-level inheritance).
+- `getRegistrationNumber()` is `final` in `Vehicle`, so no subclass can override it.
+
+**Attempting to override `getRegistrationNumber()` in `Taxi`:**
+
+I added this method to `Taxi.java`:
+
+```java
+@Override
+public String getRegistrationNumber() {
+    return "hacked";
+}
+```
+
+**Compiler error:**
+
+```
+Taxi.java:15: error: getRegistrationNumber() in Taxi cannot override getRegistrationNumber() in Vehicle
+    public String getRegistrationNumber() {
+                  ^
+  overridden method is final
+1 error
+```
+
+**Explanation:**
+
+`Vehicle.getRegistrationNumber()` is declared `final`. In Java, a `final`
+method cannot be overridden by a subclass — the compiler enforces this at
+compile time. The `final` keyword on this getter protects the vehicle's
+identity: the registration number is a `private final` field, and making its
+getter `final` ensures no subclass (such as `Taxi`) can replace or fake the
+registration number. If a subclass could override the getter, it could lie
+about its own identity, which would break the design. The compiler error is
+therefore a safety feature, not a bug.
+
+
