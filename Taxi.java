@@ -15,7 +15,7 @@ public class Taxi extends Vehicle {
   public double calculateFare(double km) {
     double fare = super.calculateFare(km);
     if (airConditioned) {
-      fare = fare * 1.20; // +20% for A/C
+      fare = fare * 1.20; 
     }
     return fare;
   }
