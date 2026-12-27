@@ -4,10 +4,10 @@
 
 public class MoMoWallet {
 
-  // Constant: daily withdrawal/transfer limit
+ 
   public static final double DAILY_LIMIT = 5000.0;
 
-  // Private fields - no direct access from outside
+  
   private String ownerName;
   private final String phoneNumber;
   private String pin;
@@ -15,14 +15,13 @@ public class MoMoWallet {
   private double withdrawnToday;
   private int transactionCount;
 
-  // Constructor: balance always starts at 0
+  
   public MoMoWallet(String ownerName, String phoneNumber, String pin) {
-    // Validate phone number: exactly 10 digits, starting with 0
     if (phoneNumber == null || !phoneNumber.matches("0\\d{9}")) {
       throw new IllegalArgumentException(
           "Invalid phone number. Must be 10 digits starting with 0.");
     }
-    // Validate PIN: exactly 4 digits
+   
     if (pin == null || !pin.matches("\\d{4}")) {
       throw new IllegalArgumentException(
           "Invalid PIN. Must be exactly 4 digits.");
@@ -35,7 +34,7 @@ public class MoMoWallet {
     this.transactionCount = 0;
   }
 
-  // Deposit: rejects amounts of 0 or less
+  
   public boolean deposit(double amount) {
     if (amount <= 0) {
       System.out.println("Deposit rejected: amount must be greater than 0.");
@@ -48,8 +47,7 @@ public class MoMoWallet {
     return true;
   }
 
-  // Withdraw: fails if PIN wrong, amount <= 0, amount > balance,
-  // or would take withdrawnToday above DAILY_LIMIT
+
   public boolean withdraw(double amount, String pin) {
     if (pin == null || !this.pin.equals(pin)) {
       System.out.println("Withdrawal rejected: wrong PIN.");
@@ -86,24 +84,19 @@ public class MoMoWallet {
       System.out.println("Transfer rejected: cannot transfer to the same wallet.");
       return false;
     }
-    // Use our own withdraw (checks PIN, balance, daily limit)
-    // Note: withdraw() increments transactionCount by 1 on success.
+   
     if (!withdraw(amount, pin)) {
       return false;
     }
-    // Deposit into receiver (does not require receiver's PIN)
+   
     to.deposit(amount);
-    // withdraw() already counted 1 transaction for sender;
-    // deposit() counted 1 for receiver. That is correct per requirement 7:
-    // "Each successful deposit, withdrawal or transfer counts as one transaction."
-    // We count the transfer as one transaction on the sender side (already done
-    // inside withdraw()). To avoid double-counting, we do not increment again.
+
     System.out.printf("Transfer of GHS %.2f from %s to %s completed.%n",
         amount, getMaskedPhone(), to.getMaskedPhone());
     return true;
   }
 
-  // Change PIN: old PIN must be correct, new PIN must be 4 digits
+  
   public boolean changePin(String oldPin, String newPin) {
     if (oldPin == null || !this.pin.equals(oldPin)) {
       System.out.println("PIN change rejected: old PIN is incorrect.");
@@ -118,7 +111,7 @@ public class MoMoWallet {
     return true;
   }
 
-  // Getters only - NO setBalance(), NO getPin()
+
   public String getOwnerName() {
     return ownerName;
   }
@@ -135,7 +128,7 @@ public class MoMoWallet {
     return transactionCount;
   }
 
-  // Masked phone: 024****567 (first 3 digits + **** + last 3 digits)
+  
   public String getMaskedPhone() {
     return phoneNumber.substring(0, 3) + "****" + phoneNumber.substring(7);
   }
