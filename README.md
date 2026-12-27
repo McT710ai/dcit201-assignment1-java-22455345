@@ -394,6 +394,27 @@ So the design uses **abstract class** for the shared "what a notification is"
 notification can do" (schedulable capability). This is why `SmsNotification`
 and `EmailNotification` extend `Notification` **and** implement `Schedulable`,
 while `PushNotification` extends `Notification` only and is not schedulable.
+
+---
+
+## AI tool usage statement
+
+I used an AI assistant (ChatGPT) to help design the class structures, draft the
+Java code, and prepare this README. I reviewed, understood, and tested all code
+myself, and I can explain every method and design decision. The AI was used as
+a learning and drafting aid, not as a replacement for my own understanding.
+
+Specifically, I used the AI to:
+
+- help structure the four question folders and the class hierarchies;
+- draft initial versions of the Java classes and test programs;
+- check the required method names, parameter lists and edge cases;
+- draft the text for the "In your README" answers.
+
+I verified every program by compiling and running it locally with `javac` and
+`java`, and I fixed the issues that came up (for example, the daily-limit test
+in Q1 and the `final` method override error in Q2). I can explain each class,
+each method, and each design choice in this assignment.
         
         
 
