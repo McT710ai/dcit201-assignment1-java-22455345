@@ -19,5 +19,5 @@ public class IntercityBus extends Vehicle {
     return super.getDetails() + " | Company: " + company;
   }
 
-  // calculateFare() is NOT overridden — uses Vehicle's version
+
 }
