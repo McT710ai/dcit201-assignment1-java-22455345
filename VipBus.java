@@ -13,7 +13,7 @@ public class VipBus extends IntercityBus {
 
   @Override
   public double calculateFare(double km) {
-    return super.calculateFare(km) * 1.5; // 1.5 × IntercityBus fare
+    return super.calculateFare(km) * 1.5; 
   }
 
   @Override
