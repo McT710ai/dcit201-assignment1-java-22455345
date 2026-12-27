@@ -20,7 +20,7 @@ public class VehicleTest {
       System.out.printf("  Fare for 20 km: GHS %.2f%n%n", v.calculateFare(20));
     }
 
-    // Show that getRegistrationNumber() is final
+   
     System.out.println("=== Additional checks ===");
     System.out.println("Trotro reg (final getter): " + fleet[0].getRegistrationNumber());
     System.out.println("Taxi capacity is always 4: " + fleet[1].getCapacity());
