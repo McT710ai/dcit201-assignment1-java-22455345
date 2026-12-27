@@ -15,6 +15,7 @@ cd q2-inheritance
 javac *.java
 java VehicleTest
 ```
+## Q1 – Encapsulation (Mobile Money Wallet)
 ### Output
 
 ```
@@ -72,7 +73,12 @@ Ama transactions: 5
 Kwame transactions: 2
 
 Note: Fields are private; there is no setBalance() and no getPin().
-All changes go through validated methods.
+All changes go through validated methods. 
+```
+
+## Q2 – Inheritance (Vehicle Fare Test)
+### Output
+```
 
 === Q2: Inheritance - Vehicle Fare Test ===
 
@@ -105,8 +111,7 @@ cannot override it (see README for the compiler error).
 === Q2 Complete ===
 
 ```
-
- ### In your README (Q1)
+### In your README (Q1)
 **Why there is no `setBalance()`:**
 The balance is the most sensitive piece of state in a wallet. If it could be set
 directly, any code could overwrite it with any value, bypassing every rule the
@@ -146,8 +151,7 @@ without revealing the full number.
 Keeping `balance` private and exposing only validated methods means the wallet
 can never enter an invalid state through its public interface.
 
-## Q2 – Inheritance (Transport Fares)
-
+### In your README (Q2)
 ### Class hierarchy
 
 ```
