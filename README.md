@@ -14,6 +14,11 @@ java WalletTest
 cd q2-inheritance
 javac *.java
 java VehicleTest
+
+# Q3 - Polymorphism
+cd q3-polymorphism
+javac *.java
+java PayrollTest
 ```
 ## Q1 – Encapsulation (Mobile Money Wallet)
 ### Output
@@ -111,6 +116,35 @@ cannot override it (see README for the compiler error).
 === Q2 Complete ===
 
 ```
+## Q3 – Polymorphism (Staff Payroll)
+### Output
+```
+=== Q3: Polymorphism - Staff Payroll Test ===
+
+--- Staff ---
+ID: S001 | Name: Ama Mensah | Role: Salaried | Pay: GHS 4000.00
+ID: H002 | Name: Kwame Owusu | Role: Hourly | Pay: GHS 4750.00
+ID: C003 | Name: Esi Boateng | Role: Commission | Pay: GHS 4500.00
+ID: I004 | Name: Yaw Asante | Role: Intern | Pay: GHS 1200.00
+
+--- Total payroll ---
+Total: GHS 14450.00
+
+--- Bonus calculations (for Ama Mensah) ---
+Bonus (10%, default): GHS 400.00
+Bonus (15%):          GHS 600.00
+
+--- describe() for each employee ---
+Ama Mensah is on a fixed amount.
+Kwame Owusu worked 180 hours.
+Esi Boateng sold GHS 50000.00.
+Yaw Asante is on a fixed amount.
+
+Note: The array type is Employee[], but each object's
+getRole() and calculatePay() are resolved at run time.
+
+=== Q3 Complete ===
+```
 ### In your README (Q1)
 **Why there is no `setBalance()`:**
 The balance is the most sensitive piece of state in a wallet. If it could be set
@@ -205,5 +239,65 @@ getter `final` ensures no subclass (such as `Taxi`) can replace or fake the
 registration number. If a subclass could override the getter, it could lie
 about its own identity, which would break the design. The compiler error is
 therefore a safety feature, not a bug.
+
+### In your README (Q3)
+**Compile-time polymorphism (static binding):**
+
+The two overloaded `calculateBonus` methods in `Payroll` are resolved at
+**compile time**:
+
+- `calculateBonus(Employee e)` — one parameter
+- `calculateBonus(Employee e, double percent)` — two parameters
+
+Which one is called depends on the number of arguments at the call site, and
+the compiler picks it before the program runs. This is **method overloading**,
+and it is **compile-time (static) polymorphism**.
+
+**Run-time polymorphism (dynamic binding):**
+The `Employee[] staff` array holds four different subclasses. When the loop
+calls:
+
+- `e.calculatePay()`
+- `e.getRole()`
+- inside `toString()`, `getRole()` and `calculatePay()`
+- inside `totalPayroll()`, `e.calculatePay()`
+
+the JVM looks at the **actual object type** (not the reference type `Employee`)
+and invokes the overriding method of the subclass. This is **method
+overriding**, and it is **run-time (dynamic) polymorphism**.
+
+**Why each employee prints the correct role even though the array type is
+`Employee[]`:**
+
+The array's compile-time type is `Employee`, so the compiler only allows calls
+to methods that exist on `Employee` (`getRole()`, `calculatePay()`, `toString()`).
+But at run time, each element is actually an instance of `HourlyEmployee`,
+`CommissionEmployee`, or `Intern`. When `getRole()` is called on each element,
+the JVM uses **dynamic dispatch** to find the most-derived implementation of
+`getRole()` for that object's actual class. That is why:
+
+- the `Employee` object prints `Salaried`
+- the `HourlyEmployee` object prints `Hourly`
+- the `CommissionEmployee` object prints `Commission`
+- the `Intern` object prints `Intern`
+
+`toString()` is defined once in `Employee`, and it calls `getRole()` and
+`calculatePay()` on `this`. Since those calls are resolved against the actual
+object, each subclass's own values appear — the base class never needs to know
+the subclass details.
+
+**Additional polymorphism shown by `describe()`:**
+
+`describe(Employee e)` uses Java 16+ pattern-matching `instanceof`:
+
+```java
+if (e instanceof HourlyEmployee h) { ... }
+else if (e instanceof CommissionEmployee c) { ... }
+else if (e instanceof Intern i) { ... }
+```
+
+This checks the object's **run-time** class and exposes the matching subclass
+reference, which is another way of working polymorphically with an `Employee[]`
+array.
 
 
