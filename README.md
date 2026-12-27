@@ -19,6 +19,12 @@ java VehicleTest
 cd q3-polymorphism
 javac *.java
 java PayrollTest
+
+# Q4 - Abstraction
+cd q4-abstraction
+javac *.java
+java NotificationTest
+
 ```
 ## Q1 – Encapsulation (Mobile Money Wallet)
 ### Output
@@ -145,6 +151,30 @@ getRole() and calculatePay() are resolved at run time.
 
 === Q3 Complete ===
 ```
+## Q4 – Abstraction (Notification Service Test)
+### Output
+```
+=== Q4: Abstraction - Notification Service Test ===
+
+--- sendAll ---
+SENT [SMS] to 0241234567: Exam timetable is out. | Cost: GHS 0.05
+SENT [SMS] to 0241234567: This is a very long SMS messa... | Cost: GHS 0.10
+SENT [Email] to ama.mensah@ug.edu.gh: Welcome to the faculty. | Cost: GHS 0.00
+SENT [Push] to tok_ABC123456: You have a new notice. | Cost: GHS 0.00
+FAILED [SMS]: invalid recipient (12345)
+FAILED [Email]: invalid recipient (not-an-email)
+FAILED [Push]: invalid recipient (tok_short)
+
+Total cost of valid notifications: GHS 0.15
+
+--- scheduleAll ---
+SMS to 0241234567 scheduled for 2025-12-01 09:00
+SMS to 0241234567 scheduled for 2025-12-01 09:00
+Email to ama.mensah@ug.edu.gh scheduled for 2025-12-01 09:00
+
+=== Q4 Complete ===
+```
+
 ### In your README (Q1)
 **Why there is no `setBalance()`:**
 The balance is the most sensitive piece of state in a wallet. If it could be set
@@ -299,5 +329,72 @@ else if (e instanceof Intern i) { ... }
 This checks the object's **run-time** class and exposes the matching subclass
 reference, which is another way of working polymorphically with an `Employee[]`
 array.
+
+### In your README (Q4)
+
+**Trying `new Notification(...)` in `main`:**
+
+I added this line to `NotificationTest.java`:
+
+```java
+Notification n = new Notification("0241234567", "Hello");
+```
+
+**Compiler error:**
+
+```
+NotificationTest.java:12: error: Notification is abstract; cannot be instantiated
+        Notification n = new Notification("0241234567", "Hello");
+1 error
+```
+
+**Explanation:**
+
+`Notification` is declared `abstract`, so it cannot be instantiated with
+`new`. The compiler stops the program from creating a bare "notification" that
+has no channel and no way to compute its cost or validate its recipient. The
+abstract methods `getChannel()`, `isValidRecipient()` and `getCost()` have no
+implementation in `Notification`, so an instance of `Notification` alone would
+be incomplete — there would be no answer to "what is the cost?" or "is this
+recipient valid?". Subclasses such as `SmsNotification`, `EmailNotification`
+and `PushNotification` provide those answers, and only they can be instantiated.
+
+**Why `Notification` is an abstract class while `Schedulable` is an interface:**
+
+`Notification` is an **abstract class** because it is a real "is-a" concept
+with **shared state and shared code**:
+
+- It stores `recipient` and `message` (private final fields).
+- It provides a constructor to initialise them.
+- It provides getters.
+- It provides a **concrete template method** `send()` that implements the
+  common flow (validate recipient, truncate message to 30 chars, format the
+  result, include the cost) and delegates the channel-specific parts to the
+  abstract methods.
+
+An abstract class is the right tool when subclasses share fields and a common
+algorithm but must supply some details themselves. `send()` is `final` so the
+shared flow cannot be broken by a subclass.
+
+`Schedulable` is an **interface** because it describes a **capability**, not a
+kind of object. Scheduling is something a notification *can do*, not something
+a notification *is*. An interface:
+
+- has no fields and no constructor, so it cannot carry the shared state that
+  `Notification` needs;
+- can be implemented by unrelated classes (a notification, a meeting, a
+  reminder) without forcing them into the `Notification` hierarchy;
+- allows a class to implement more than one capability (Java has single
+  inheritance of classes but multiple implementation of interfaces);
+- has only the method signature `schedule(String dateTime)`, which is exactly
+  what a capability needs.
+
+So the design uses **abstract class** for the shared "what a notification is"
+(state + template method) and **interface** for the optional "what a
+notification can do" (schedulable capability). This is why `SmsNotification`
+and `EmailNotification` extend `Notification` **and** implement `Schedulable`,
+while `PushNotification` extends `Notification` only and is not schedulable.
+        
+        
 
 
